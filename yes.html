@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You Akankshu Baby</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: black; }
+        canvas { display: block; position: absolute; top: 0; left: 0; z-index: 1; }
+        #photo-gallery {
+            position: absolute; top: 50%; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 10px; z-index: 10; opacity: 0;
+            transition: opacity 3s ease-in-out; pointer-events: none;
+            flex-wrap: wrap; justify-content: center; width: 95%;
+        }
+        .valentine-pic {
+            width: 110px; height: 150px; object-fit: cover;
+            border: 3px solid white; border-radius: 5px;
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.5);
+        }
+        #valentinesButton {
+            display: none; position: absolute; bottom: 5%; left: 50%;
+            transform: translateX(-50%); z-index: 100; background: #ff4d6d;
+            color: white; border: none; padding: 12px 30px; font-size: 1.1rem;
+            border-radius: 30px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starfield"></canvas>
+    <audio id="mySong" autoplay loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+    <div id="photo-gallery">
+        <img src="us1.jpeg" class="valentine-pic">
+        <img src="us2.jpeg" class="valentine-pic">
+        <img src="us3.jpeg" class="valentine-pic">
+        <img src="us4.jpeg" class="valentine-pic">
+        <img src="us5.jpeg" class="valentine-pic">
+        <img src="us6.jpeg" class="valentine-pic">
+    </div>
+
+    <button id="valentinesButton">Click Me! ❤</button>
+
+    <script>
+        var canvas = document.getElementById("starfield");
+        var context = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        var stars = 500;
+        var starArray = [];
+        var colorrange = [0, 60, 240];
+
+        for (var i = 0; i < stars; i++) {
+            starArray.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.2,
+                hue: colorrange[Math.floor(Math.random() * colorrange.length)],
+                sat: Math.floor(Math.random() * 50) + 50,
+                opacity: Math.random()
+            });
+        }
+
+        var frameNumber = 0;
+        var opacity = 0;
+
+        function drawStars() {
+            for (var i = 0; i < stars; i++) {
+                var s = starArray[i];
+                context.beginPath();
+                context.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                context.fillStyle = "hsla(" + s.hue + ", " + s.sat + "%, 88%, " + s.opacity + ")";
+                context.fill();
+            }
+        }
+
+        function updateStars() {
+            for (var i = 0; i < stars; i++) {
+                if (Math.random() > 0.98) starArray[i].opacity = Math.random();
+            }
+        }
+
+        function drawText() {
+            var fontSize = Math.min(26, window.innerWidth / 26);
+            context.font = fontSize + "px 'Comic Sans MS', cursive";
+            context.textAlign = "center";
+            context.shadowColor = "rgba(45, 45, 255, 1)";
+            context.shadowBlur = 10;
+
+            const messages = [
+                "Every day I cannot believe how lucky I am",
+                "Amongst trillions of stars, over billions of years...",
+                "to be alive, and to get to spend this life with you",
+                "is so incredibly, unfathomably unlikely,",
+                "and yet here I am to get the chance to know you.",
+                "I love you so much Akankshu baby,",
+                "more than all the time and space in the universe can contain.",
+                "Happy Valentine's Day <3",
+                "But words alone can't describe how I feel...",
+                "So I wanted to show you a little bit of the magic,",
+                "The magic that you brought into my life.",
+                "Every smile we share is a star in my sky,",
+                "And every memory we've made is a treasure.",
+                "Here are just a few of my favorites..."
+            ];
+
+            let msgIndex = Math.floor(frameNumber / 300); 
+
+            if (msgIndex < messages.length) {
+                let localFrame = frameNumber % 300;
+                if (localFrame < 100) opacity += 0.01; 
+                else if (localFrame > 200) opacity -= 0.01;
+                else opacity = 1;
+
+                if (opacity < 0) opacity = 0;
+                if (opacity > 1) opacity = 1;
+
+                context.fillStyle = `rgba(100, 150, 255, ${opacity})`;
+                context.fillText(messages[msgIndex], canvas.width / 2, canvas.height / 2);
+            } else {
+                context.fillStyle = "rgba(100, 150, 255, 1)";
+                context.fillText("I love you, Akankshu baby ❤️", canvas.width / 2, canvas.height / 2 - 150);
+                document.getElementById("photo-gallery").style.opacity = "1";
+                document.getElementById("photo-gallery").style.pointerEvents = "auto";
+                document.getElementById("valentinesButton").style.display = "block";
+            }
+        }
+
+        function draw() {
+            context.fillStyle = "black";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            drawStars();
+            updateStars();
+            drawText();
+            frameNumber++;
+            window.requestAnimationFrame(draw);
+        }
+
+        document.getElementById("valentinesButton").addEventListener("click", function() {
+            this.textContent = "Sending Love...";
+            fetch("YOUR_FORMSPREE_URL_HERE", {
+                method: "POST",
+                body: JSON.stringify({ message: "Akankshu baby saw all the photos! ❤️" }),
+                headers: { 'Accept': 'application/json' }
+            }).finally(() => { 
+                this.textContent = "Always Yours, Shubhu ❤️"; 
+                this.style.background = "#4caf50";
+            });
+        });
+
+        window.requestAnimationFrame(draw);
+        window.addEventListener("resize", function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
